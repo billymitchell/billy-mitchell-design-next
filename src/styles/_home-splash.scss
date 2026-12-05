@@ -170,6 +170,24 @@
     );
 }
 
+// Brand-gradient accent line crossing each divider's edge, matching the 4px
+// bar at the top of the header. It can reach past the divider into either
+// section, so the divider sits above its neighbours.
+.section-transition {
+    overflow: visible;
+}
+
+.section-transition:not(.section-transition--hero) {
+    position: relative;
+    z-index: 2;
+}
+
+.section-transition__line {
+    fill: none;
+    stroke-width: 4px;
+    stroke-linecap: round;
+}
+
 .section-transition[data-from="services"] { --transition-from: #{$bone}; }
 .section-transition[data-from="approach"] { --transition-from: #{$ink}; }
 .section-transition[data-from="tools"] { --transition-from: #{$bone}; }

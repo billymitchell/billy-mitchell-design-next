@@ -12,7 +12,9 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "airtable": "^0.12.2",
+    "botid": "^1.5.14",
     "dotenv": "^16.3.1",
     "gsap": "^3.15.1",
     "next": "^14.2.5",

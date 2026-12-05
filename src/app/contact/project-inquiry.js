@@ -1,11 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import styles from './contact.module.scss';
 
 export default function ProjectInquiry() {
   const [status, setStatus] = useState('idle');
   const [message, setMessage] = useState('');
+  // When the form appeared, so the server can turn away instant (scripted) sends.
+  const shownAt = useRef(0);
+  useEffect(() => { shownAt.current = Date.now(); }, []);
 
   async function submitInquiry(event) {
     event.preventDefault();
@@ -17,7 +20,10 @@ export default function ProjectInquiry() {
       const response = await fetch('/api/inquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        body: JSON.stringify({
+          ...Object.fromEntries(new FormData(form)),
+          elapsed: Date.now() - shownAt.current,
+        }),
       });
       const result = await response.json();
       if (!response.ok || !result.received) throw new Error(result.message);
@@ -33,7 +39,8 @@ export default function ProjectInquiry() {
   return (
     <form className={styles.form} onSubmit={submitInquiry}>
       <h2>Tell us about your project</h2>
-      <div hidden>
+      {/* Honeypot: off-screen rather than display:none, which many bots skip. */}
+      <div className={styles.trap} aria-hidden="true">
         <label>Leave this field empty <input name="website" autoComplete="off" tabIndex={-1} /></label>
       </div>
       <div className={styles.fields}>

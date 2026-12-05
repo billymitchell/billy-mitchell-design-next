@@ -16,6 +16,29 @@ const shapes = [
   ['M0,78 C320,98 640,58 1000,86 V120 H0 Z', 'M0,30 C300,110 660,-10 1000,60 V120 H0 Z'],
 ];
 
+// The accent line follows the divider's edge but is sheared to a different
+// angle around the horizontal centre (x = 500), so it always crosses the edge
+// mid-screen: above it on one side, dipping into the next section on the other.
+// A shear is an affine change, so the curves stay exact and the crossing point
+// stays put. As you scroll, the tilt eases flatter, pivoting on that crossing.
+// Offsets are in screen pixels at each side of the screen, so phones (shorter
+// dividers) get the same visible crossing as desktop.
+const LINE_RISE_START = 16;
+const LINE_RISE_END = 8;
+
+// The shapes use a 120-unit-tall viewBox stretched to the divider's height.
+const riseToTilt = (rise, height) => (2 * rise * 120) / (height || 220);
+
+function toLine(shape, index, tiltAmount) {
+  const edge = shape.split(' V120')[0];
+  const tilt = index % 2 ? tiltAmount : -tiltAmount;
+  return edge.replace(/(-?\d*\.?\d+),(-?\d*\.?\d+)/g, (_, x, y) => {
+    const px = parseFloat(x);
+    const py = parseFloat(y) + tilt * (px / 1000 - 0.5);
+    return `${px},${Math.round(py * 10) / 10}`;
+  });
+}
+
 let loadShapes;
 
 function getLoadShapes() {
@@ -32,16 +55,72 @@ function getLoadShapes() {
 export default function SectionTransition({ index, from, to, heroRef, mediaRef }) {
   const dividerRef = useRef(null);
   const pathRef = useRef(null);
+  const lineRef = useRef(null);
+  const warpedLineRef = useRef(null);
   const isHero = Boolean(heroRef);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger, MorphSVGPlugin);
     const path = pathRef.current;
+    const line = lineRef.current;
     const [startShape, endShape] = getLoadShapes()[index];
     path.setAttribute('d', startShape);
+    const height = dividerRef.current?.getBoundingClientRect().height;
+    line.setAttribute('d', toLine(startShape, index, riseToTilt(LINE_RISE_START, height)));
+    const warpedLine = warpedLineRef.current;
+    warpedLine.setAttribute('d', line.getAttribute('d'));
 
     const motion = gsap.matchMedia();
     motion.add('(prefers-reduced-motion: no-preference)', () => {
+      // Animate a hidden guide; sample it for the visible elastic line. This
+      // keeps pointer deformation independent of the divider's scroll morph.
+      let pointer = null;
+      let amplitude = 0;
+      let speed = 0;
+      let scrollBend = 0;
+      let lastScroll = window.scrollY;
+      let cachedShape = '';
+      let points = [];
+      const move = (event) => {
+        if (event.pointerType !== 'touch') pointer = { x: event.clientX, y: event.clientY };
+      };
+      const leave = () => { pointer = null; };
+      const renderLine = () => {
+        const delta = Math.min(2, gsap.ticker.deltaRatio());
+        const scrollDelta = window.scrollY - lastScroll;
+        lastScroll = window.scrollY;
+        const bounds = dividerRef.current.getBoundingClientRect();
+        if (bounds.bottom < -80 || bounds.top > window.innerHeight + 80) return;
+        const shape = line.getAttribute('d');
+        if (shape !== cachedShape) {
+          cachedShape = shape;
+          const length = line.getTotalLength();
+          points = Array.from({ length: 101 }, (_, i) => line.getPointAtLength(length * i / 100));
+        }
+        if (!points.length || !bounds.height) return;
+        const px = pointer ? (pointer.x - bounds.left) / bounds.width * 1000 : 500;
+        const nearest = points.reduce((a, b) => Math.abs(b.x - px) < Math.abs(a.x - px) ? b : a);
+        const distance = pointer ? pointer.y - (bounds.top + nearest.y / 120 * bounds.height) : 1000;
+        const near = pointer && px >= 0 && px <= 1000 && Math.abs(distance) < 90;
+        const target = near ? Math.max(-22, Math.min(22, distance * 0.6)) : 0;
+        speed = (speed + (target - amplitude) * 0.12 * delta) * Math.pow(0.72, delta);
+        amplitude += speed * delta;
+        scrollBend = scrollBend * Math.pow(0.87, delta) + Math.max(-3, Math.min(3, scrollDelta * 0.07));
+        const scaleY = 120 / bounds.height;
+        const radius = Math.min(0.35, 150 / bounds.width) * 1000;
+        warpedLine.setAttribute('d', points.map((point, i) => {
+          const x = point.x / 1000;
+          // Pin the ends and centre crossing while the neighbouring line flexes.
+          const pin = Math.sin(Math.PI * x) * Math.min(1, Math.abs(x - 0.5) * 12);
+          const local = Math.exp(-Math.pow((point.x - px) / radius, 2) * 2);
+          const bend = (amplitude * local + scrollBend * Math.sin(x * Math.PI * 2)) * pin;
+          return `${i ? 'L' : 'M'}${point.x.toFixed(2)},${(point.y + bend * scaleY).toFixed(2)}`;
+        }).join(' '));
+      };
+      window.addEventListener('pointermove', move, { passive: true });
+      window.addEventListener('pointerout', leave, { passive: true });
+      window.addEventListener('blur', leave);
+      gsap.ticker.add(renderLine);
       const hero = heroRef?.current;
       const timeline = gsap.timeline({
         defaults: { ease: 'none' },
@@ -54,6 +133,7 @@ export default function SectionTransition({ index, from, to, heroRef, mediaRef }
         },
       });
       timeline.to(path, { morphSVG: { shape: endShape, shapeIndex: 0 } }, 0);
+      timeline.to(line, { morphSVG: { shape: toLine(endShape, index, riseToTilt(LINE_RISE_END, height)) } }, 0);
       if (hero) {
         timeline.to(mediaRef.current, { y: () => Math.min(hero.clientHeight * 0.34, 300) }, 0);
         const heroMark = hero.querySelector('.home-hero-logo svg');
@@ -93,6 +173,13 @@ export default function SectionTransition({ index, from, to, heroRef, mediaRef }
             }, 0);
         }
       }
+      return () => {
+        gsap.ticker.remove(renderLine);
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerout', leave);
+        window.removeEventListener('blur', leave);
+        warpedLine.setAttribute('d', line.getAttribute('d'));
+      };
     });
 
     return () => motion.revert();
@@ -109,7 +196,25 @@ export default function SectionTransition({ index, from, to, heroRef, mediaRef }
       aria-hidden="true"
       focusable="false"
     >
+      <defs>
+        <linearGradient id={`divider-line-${index}`} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="0">
+          <stop offset="0" stopColor="hsl(141, 76%, 38%)" />
+          <stop offset="1" stopColor="hsl(201, 95%, 39%)" />
+        </linearGradient>
+      </defs>
       <path ref={pathRef} d={shapes[index][0]} />
+      <path
+        ref={lineRef}
+        visibility="hidden"
+        d={toLine(shapes[index][0], index, riseToTilt(LINE_RISE_START))}
+      />
+      <path
+        ref={warpedLineRef}
+        className="section-transition__line"
+        d={toLine(shapes[index][0], index, riseToTilt(LINE_RISE_START))}
+        stroke={`url(#divider-line-${index})`}
+        vectorEffect="non-scaling-stroke"
+      />
     </svg>
   );
 }

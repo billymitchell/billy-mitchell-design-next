@@ -75,3 +75,12 @@
 .layout a {
   color: #c6f2dc;
 }
+
+// Honeypot field: kept in the page for bots, moved out of sight for people.
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

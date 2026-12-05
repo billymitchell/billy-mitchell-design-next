@@ -51,14 +51,6 @@ export async function generateMetadata() {
       description: 'Dive into the portfolio of Billy Mitchell, showcasing expertise in Motion Design, UI/UX Design, Web Development, Branding, and Print Design.',
       url: `${SITE_URL}/portfolio`,
       siteName: 'Billy Mitchell Portfolio',
-      images: [
-        {
-          url: '/files/open-graph.png', // Replace with actual image URL
-          width: 1200,
-          height: 630,
-          alt: 'Billy Mitchell Portfolio Open Graph Image',
-        },
-      ],
       locale: 'en_US',
       type: 'website',
     },
@@ -66,7 +58,6 @@ export async function generateMetadata() {
       card: 'summary_large_image',
       title: 'Billy Mitchell Portfolio - Design & Development',
       description: 'A creative portfolio featuring Motion Design, UI Design, Web Development, UX Design, Branding, and Print Design by Billy Mitchell.',
-      images: ['/files/open-graph.png'], // Replace with actual image URL
     },
     icons: {
       icon: '/files/favicon.ico', // Path to your favicon

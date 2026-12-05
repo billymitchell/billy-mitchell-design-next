@@ -2,7 +2,8 @@ import '../styles/global.scss';
 import Footer from '../components/footer';
 import ParallaxContextProvider from '../components/utilities/ParallaxContextProvider';
 import { Mulish } from 'next/font/google';
-import { OG_IMAGE, SITE_NAME, SITE_URL } from './seo';
+import { BotIdClient } from 'botid/client';
+import { SITE_NAME, SITE_URL } from './seo';
 
 const mulish = Mulish({
   subsets: ['latin'],
@@ -25,13 +26,15 @@ export const metadata = {
     siteName: SITE_NAME,
     locale: 'en_US',
     type: 'website',
-    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: SITE_NAME }],
   },
+  // Share images come from the opengraph-image.js files (src/app/og/card.js).
   twitter: {
     card: 'summary_large_image',
-    images: [OG_IMAGE],
   },
 };
+
+// Vercel BotID challenges these requests; the route checks the result.
+const botProtectedRoutes = [{ path: '/api/inquiries', method: 'POST' }];
 
 // Content that animates in on scroll starts hidden; show it when JS is off.
 const noScriptStyles =
@@ -40,6 +43,9 @@ const noScriptStyles =
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
+      <head>
+        <BotIdClient protect={botProtectedRoutes} />
+      </head>
       <body className={mulish.variable}>
         <noscript>
           <style dangerouslySetInnerHTML={{ __html: noScriptStyles }} />

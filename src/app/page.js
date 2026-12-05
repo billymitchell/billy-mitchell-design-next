@@ -33,14 +33,6 @@ export async function generateMetadata() {
       description,
       url: `${SITE_URL}/`,
       siteName: SITE_NAME,
-      images: [
-        {
-          url: '/files/open-graph.png', // Replace with your actual Open Graph image URL
-          width: 1200,
-          height: 630,
-          alt: 'Billy Mitchell Design & Development Open Graph Image',
-        },
-      ],
       locale: 'en_US',
       type: 'website',
     },
@@ -48,7 +40,6 @@ export async function generateMetadata() {
       card: 'summary_large_image',
       title,
       description,
-      images: ['/files/open-graph.png'], // Replace with your actual Twitter card image URL
     },
     icons: {
       icon: '/files/favicon.ico', // Path to your favicon
