@@ -1891,7 +1891,7 @@
         "rec4UvnGnKwCs9agu"
       ],
       "Date Modified": "2025-11-07T20:24:53.000Z",
-      "Intro Text": "<h3>Goals</h3>\n<p>Automate and standardize the flow of shipping data from diverse vendors back into the e-commerce platform to reduce manual work and improve customer-facing tracking updates.</p>\n\n<h3>Contributions</h3>\n<p>Developed a suite of APIs to process inconsistent shipping data from multiple fulfillment partners. Implemented workflows using MailParser to extract shipment details from email and feed them to custom API endpoints. Built logic for data validation, cleaning, and formatting across various shipment types (order-level, item-level). Integrated with OrderDesk to centralize shipping data and leverage its native sync with storefront systems. Additionally implemented direct API integrations for vendors providing compatible data formats.</p>\n\n<h3>Outcomes</h3>\n<p>Significantly reduced manual data entry and order tracking errors. Provided near real-time shipping status updates to customers, improving satisfaction and transparency. Established a scalable architecture for handling varied shipping data across multiple vendor relationships.</p>",
+      "Intro Text": "<h3>Goals</h3>\n<p>Give promoters and listeners one place to discover DJ Nerva’s sound and find booking information.</p>\n\n<h3>Contributions</h3>\n<p>Designed and built a site that brings together mixes, live performance videos, past appearances, and booking details.</p>\n\n<h3>Outcomes</h3>\n<p>Visitors can sample jungle, drum &amp; bass, and Baltimore club sets, see where DJ Nerva has played, and review equipment options before getting in touch.</p>",
       "Published": true,
       "Created": "2025-06-06T21:44:09.000Z",
       "Render On": "Both",
