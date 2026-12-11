@@ -52,7 +52,7 @@ const Header = ({ page }) => {
                 <div className="gradient-top"></div>
                     <div className="inner-width header-main-container">
 
-                        <Link className="logo" href="/" aria-label="Billy Mitchell Design home">
+                        <Link className="logo" href="/" aria-label="Mitchell Design home">
                             <BrandMark />
                         </Link>
 

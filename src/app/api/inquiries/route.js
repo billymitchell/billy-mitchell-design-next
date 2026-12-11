@@ -56,7 +56,7 @@ async function notifyInbox(inquiry, review) {
       'Idempotency-Key': `project-inquiry/${key}`,
     },
     body: JSON.stringify({
-      from: 'Billy Mitchell Design <inquiries@notify.billymitchell.design>',
+      from: 'Mitchell Design <inquiries@notify.billymitchell.design>',
       to: [to],
       reply_to: inquiry.email,
       subject: subjectFor(review),

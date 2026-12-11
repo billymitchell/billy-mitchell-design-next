@@ -2,7 +2,7 @@ import Link from 'next/link';
 import Header from '../components/header';
 
 export const metadata = {
-  title: 'Page Not Found - Billy Mitchell Design & Development',
+  title: 'Page Not Found | Mitchell Design',
   robots: { index: false },
 };
 

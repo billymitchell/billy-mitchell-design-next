@@ -18,7 +18,7 @@ export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: SITE_NAME,
   description:
-    'Creative web design, development, and digital solutions by Billy Mitchell, a multidisciplinary designer in Baltimore, Maryland.',
+    'Mitchell Design is a design and development agency in Baltimore, Maryland, building brands, websites, e-commerce stores, and custom applications.',
   icons: {
     icon: '/files/favicon.ico',
   },

@@ -4,7 +4,7 @@ import Anthropic from '@anthropic-ai/sdk';
 // show a score. It never blocks an inquiry: if the key is missing or the API
 // fails, the inquiry is delivered without a score.
 
-const instructions = `You screen inquiries sent through the contact form of Billy Mitchell Design, a small design and development agency in Baltimore. The agency builds brand identities, websites and e-commerce stores, web applications, and workflow automation.
+const instructions = `You screen inquiries sent through the contact form of Mitchell Design, a small design and development agency in Baltimore. The agency builds brand identities, websites and e-commerce stores, web applications, and workflow automation.
 
 Rate how likely the inquiry is to be spam, a scam or phishing rather than a genuine prospective client, as a score from 0 (clearly genuine) to 100 (clearly spam, scam or phishing).
 

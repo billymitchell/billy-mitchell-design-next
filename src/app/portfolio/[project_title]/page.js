@@ -17,7 +17,7 @@ import {
   portfolioImageUrl,
   portfolioOgImageUrl,
 } from '../../../components/utilities/cloudinary';
-import { getProjectSlug, jsonLd, OG_IMAGE, SITE_URL } from '../../seo';
+import { getProjectSlug, jsonLd, OG_IMAGE, SITE_NAME, SITE_URL } from '../../seo';
 
 const HEADER_IMAGE_WIDTHS = [640, 960, 1280, 1920, 2400];
 
@@ -29,7 +29,7 @@ const getDescription = (data) => {
 
   return `Explore the details of ${data['Project Title']}, a ${joinList(
     data['Job Type']
-  )} project led by Billy Mitchell. Focused on ${joinList(
+  )} project by Mitchell Design, led by Billy Mitchell. Focused on ${joinList(
     data['Creative Discipline']
   )}, built using ${joinList(data['Made With'])}.`;
 };
@@ -47,7 +47,7 @@ export async function generateMetadata({ params }) {
 
   if (!match) {
     return {
-      title: 'Project Not Found - Billy Mitchell Portfolio',
+      title: 'Project Not Found | Mitchell Design',
       description: 'The requested project could not be found.',
       robots: { index: false },
     };
@@ -55,7 +55,7 @@ export async function generateMetadata({ params }) {
 
   const data = match.project.fields;
   const url = `${SITE_URL}/portfolio/${match.slug}`;
-  const title = `${String(data['Project Title']).trim()} - Billy Mitchell Portfolio`;
+  const title = `${String(data['Project Title']).trim()} | Mitchell Design`;
   const description = getDescription(data);
   const image = getShareImage(data);
 
@@ -69,7 +69,7 @@ export async function generateMetadata({ params }) {
       title,
       description,
       url,
-      siteName: 'Billy Mitchell Portfolio',
+      siteName: SITE_NAME,
       images: [
         {
           url: image,

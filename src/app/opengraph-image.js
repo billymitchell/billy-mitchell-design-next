@@ -1,6 +1,6 @@
 import { cardSize, cardType, renderCard } from './og/card';
 
-export const alt = 'Billy Mitchell Design: design and development for brands, websites, and applications';
+export const alt = 'Mitchell Design: design and development for brands, websites, and applications';
 export const size = cardSize;
 export const contentType = cardType;
 

@@ -11,11 +11,11 @@ import FetchCompanies from '../components/home/getCompanies';
 import ParallaxProviderWrapper from '../components/utilities/ParallaxProviderWrapper';
 // app/page.js
 import Header from '../components/header';
-import { jsonLd, LEGAL_NAME, OG_IMAGE, SITE_NAME, SITE_URL } from './seo';
+import { FORMER_NAMES, jsonLd, LEGAL_NAME, OG_IMAGE, SITE_NAME, SITE_URL } from './seo';
 import { GOOGLE_BUSINESS_URL, LINKEDIN_COMPANY_URL } from '../components/utilities/siteLinks';
 
 
-const title = 'Design & Development Agency | Billy Mitchell Design';
+const title = 'Design & Development Agency | Mitchell Design';
 const description = 'Baltimore design and development agency building websites, e-commerce stores, custom web applications, and workflow automations, alongside brand identity design.';
 
 export async function generateMetadata() {
@@ -142,7 +142,7 @@ const structuredData = {
       '@id': BUSINESS_ID,
       name: SITE_NAME,
       legalName: LEGAL_NAME,
-      alternateName: 'Billy Mitchell Design & Development',
+      alternateName: FORMER_NAMES,
       description,
       url: `${SITE_URL}/`,
       image: `${SITE_URL}${OG_IMAGE}`,

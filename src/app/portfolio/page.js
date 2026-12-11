@@ -5,7 +5,7 @@ import {
   publishedProjects,
   getFeaturedImageDimensions,
 } from '../../components/utilities/projects';
-import { SITE_URL } from '../seo';
+import { SITE_NAME, SITE_URL } from '../seo';
 
 // Only send the client the fields the grid actually needs.
 const portfolioProjects = publishedProjects.map((project) => {
@@ -26,9 +26,10 @@ const portfolioProjects = publishedProjects.map((project) => {
 
 export async function generateMetadata() {
   return {
-    title: 'Billy Mitchell Portfolio - Design & Development',
-    description: 'Explore the creative portfolio of Billy Mitchell, featuring work in Motion Design, UI Design, Web Development, UX Design, Branding, and Print Design.',
+    title: 'Portfolio | Mitchell Design',
+    description: 'Selected work from Mitchell Design, a Baltimore design and development agency, spanning Motion Design, UI Design, Web Development, UX Design, Branding, and Print Design.',
     keywords: [
+      'Mitchell Design',
       'Billy Mitchell',
       'Portfolio',
       'Motion Design',
@@ -47,17 +48,17 @@ export async function generateMetadata() {
       canonical: `${SITE_URL}/portfolio`,
     },
     openGraph: {
-      title: 'Billy Mitchell Portfolio - Design & Development',
-      description: 'Dive into the portfolio of Billy Mitchell, showcasing expertise in Motion Design, UI/UX Design, Web Development, Branding, and Print Design.',
+      title: 'Portfolio | Mitchell Design',
+      description: 'Selected work from Mitchell Design, showcasing expertise in Motion Design, UI/UX Design, Web Development, Branding, and Print Design.',
       url: `${SITE_URL}/portfolio`,
-      siteName: 'Billy Mitchell Portfolio',
+      siteName: SITE_NAME,
       locale: 'en_US',
       type: 'website',
     },
     twitter: {
       card: 'summary_large_image',
-      title: 'Billy Mitchell Portfolio - Design & Development',
-      description: 'A creative portfolio featuring Motion Design, UI Design, Web Development, UX Design, Branding, and Print Design by Billy Mitchell.',
+      title: 'Portfolio | Mitchell Design',
+      description: 'A creative portfolio featuring Motion Design, UI Design, Web Development, UX Design, Branding, and Print Design by Mitchell Design.',
     },
     icons: {
       icon: '/files/favicon.ico', // Path to your favicon

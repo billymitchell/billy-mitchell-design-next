@@ -108,7 +108,7 @@ const About = () => {
                     className="init-invisible"
                   >
                     <p>
-                      Billy Mitchell Design is a design and development agency based in Baltimore. We help businesses plan, design, and build the brands, websites, and software they run on.
+                      Mitchell Design is a design and development agency based in Baltimore. We help businesses plan, design, and build the brands, websites, and software they run on.
                     </p>
                     <p>
                       Our team designs brand identities and builds websites, e-commerce storefronts, and custom applications. We also connect the tools you already use through APIs and workflow automation, so your systems work together instead of creating extra work.

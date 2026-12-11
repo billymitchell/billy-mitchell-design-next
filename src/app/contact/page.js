@@ -3,7 +3,7 @@ import Header from '../../components/header';
 import ProjectInquiry from './project-inquiry';
 import styles from './contact.module.scss';
 
-const title = 'Start a Project | Billy Mitchell Design & Development';
+const title = 'Start a Project | Mitchell Design';
 const description = 'Tell our Baltimore design and development agency what you need, from brand identity, websites, and e-commerce stores to custom applications and workflow automation.';
 
 export const metadata = {

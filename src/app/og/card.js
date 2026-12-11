@@ -45,7 +45,7 @@ export async function renderCard({ eyebrow, headline, tags = disciplines }) {
             {/* Satori needs a fixed size on SVGs; the mark is 1361×897. */}
             {cloneElement(BrandMark(), { width: 76, height: 50 })}
             <div style={{ display: 'flex', fontSize: 22, fontWeight: 800, letterSpacing: 4.5, textTransform: 'uppercase' }}>
-              Billy Mitchell Design & Development Agency
+              Mitchell Design · Design & Development Agency
             </div>
           </div>
 
