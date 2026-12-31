@@ -11,12 +11,12 @@ import FetchCompanies from '../components/home/getCompanies';
 import ParallaxProviderWrapper from '../components/utilities/ParallaxProviderWrapper';
 // app/page.js
 import Header from '../components/header';
-import { FORMER_NAMES, jsonLd, LEGAL_NAME, OG_IMAGE, SITE_NAME, SITE_URL } from './seo';
+import { FORMER_NAMES, jsonLd, LEGAL_NAME, OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from './seo';
 import { GOOGLE_BUSINESS_URL, LINKEDIN_COMPANY_URL } from '../components/utilities/siteLinks';
 
 
-const title = 'Design & Development Agency | Mitchell Design';
-const description = 'Baltimore design and development agency building websites, e-commerce stores, custom web applications, and workflow automations, alongside brand identity design.';
+const title = `Baltimore Web Design & Development | ${SITE_NAME}`;
+const description = SITE_DESCRIPTION;
 
 export async function generateMetadata() {
   return {
@@ -181,7 +181,7 @@ const structuredData = {
         })),
       },
       // Profiles that belong to the business itself (personal profiles live on the Person below)
-      sameAs: [GOOGLE_BUSINESS_URL, LINKEDIN_COMPANY_URL].filter(Boolean),
+      sameAs: [GOOGLE_BUSINESS_URL, LINKEDIN_COMPANY_URL, 'https://www.facebook.com/billymitchelldesign/'].filter(Boolean),
     },
     {
       '@type': 'Person',
@@ -202,7 +202,8 @@ const structuredData = {
       sameAs: [
         'https://www.linkedin.com/in/billymitchelldesign/',
         'https://github.com/billymitchell',
-        'https://twitter.com/designbilly',
+        'https://www.instagram.com/billy_nerva/',
+        'https://links.billymitchell.design/',
       ],
     },
   ],

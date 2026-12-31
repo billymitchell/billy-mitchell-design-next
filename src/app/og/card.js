@@ -1,3 +1,4 @@
+import { SITE_NAME } from '../seo';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { cloneElement } from 'react';
@@ -44,8 +45,8 @@ export async function renderCard({ eyebrow, headline, tags = disciplines }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
             {/* Satori needs a fixed size on SVGs; the mark is 1361×897. */}
             {cloneElement(BrandMark(), { width: 76, height: 50 })}
-            <div style={{ display: 'flex', fontSize: 22, fontWeight: 800, letterSpacing: 4.5, textTransform: 'uppercase' }}>
-              Mitchell Design · Design & Development Agency
+            <div style={{ display: 'flex', fontSize: 26, fontWeight: 800, letterSpacing: 3.5, textTransform: 'uppercase' }}>
+              {SITE_NAME}
             </div>
           </div>
 

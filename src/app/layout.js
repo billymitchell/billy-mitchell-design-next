@@ -1,14 +1,15 @@
 import '../styles/global.scss';
 import Footer from '../components/footer';
 import ParallaxContextProvider from '../components/utilities/ParallaxContextProvider';
-import { Mulish } from 'next/font/google';
+import localFont from 'next/font/local';
 import { BotIdClient } from 'botid/client';
-import { SITE_NAME, SITE_URL } from './seo';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from './seo';
 
-const mulish = Mulish({
-  subsets: ['latin'],
-  weight: ['400', '700'],
-  style: ['normal', 'italic'],
+const mulish = localFont({
+  src: [
+    { path: './fonts/mulish-latin.woff2', weight: '400 700', style: 'normal' },
+    { path: './fonts/mulish-latin-italic.woff2', weight: '400 700', style: 'italic' },
+  ],
   display: 'swap',
   variable: '--font-mulish',
 });
@@ -17,8 +18,7 @@ const mulish = Mulish({
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: SITE_NAME,
-  description:
-    'Mitchell Design is a design and development agency in Baltimore, Maryland, building brands, websites, e-commerce stores, and custom applications.',
+  description: SITE_DESCRIPTION,
   icons: {
     icon: '/files/favicon.ico',
   },

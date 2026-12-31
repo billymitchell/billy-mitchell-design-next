@@ -1,16 +1,26 @@
+import { SITE_NAME } from '../seo';
 import SeparatorTop from '../../components/separator-top';
 import Header from '../../components/header';
 import ProjectInquiry from './project-inquiry';
 import styles from './contact.module.scss';
 
-const title = 'Start a Project | Mitchell Design';
-const description = 'Tell our Baltimore design and development agency what you need, from brand identity, websites, and e-commerce stores to custom applications and workflow automation.';
+const title = `Start a Project | ${SITE_NAME}`;
+const description =
+  `Contact ${SITE_NAME} in Baltimore about a website, online store, brand identity, custom app, workflow automation or AI consulting.`;
 
 export const metadata = {
   title,
   description,
   alternates: { canonical: '/contact' },
-  openGraph: { title, description, url: '/contact' },
+  openGraph: {
+    title,
+    description,
+    url: '/contact',
+    siteName: SITE_NAME,
+    locale: 'en_US',
+    type: 'website',
+  },
+  twitter: { card: 'summary_large_image', title, description },
 };
 
 export const dynamic = 'force-dynamic';
