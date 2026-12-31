@@ -1,5 +1,7 @@
 export const SITE_URL = 'https://billymitchell.design';
 export const SITE_NAME = 'Mitchell Design and Development';
+export const SITE_DESCRIPTION =
+  `${SITE_NAME} is a Baltimore agency offering web design, e-commerce development, branding, workflow automation and AI consulting.`;
 // Short brand and earlier public names used only as structured data aliases.
 export const FORMER_NAMES = [
   'Mitchell Design',

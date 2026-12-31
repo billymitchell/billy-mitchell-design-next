@@ -3,7 +3,7 @@ import Footer from '../components/footer';
 import ParallaxContextProvider from '../components/utilities/ParallaxContextProvider';
 import { Mulish } from 'next/font/google';
 import { BotIdClient } from 'botid/client';
-import { SITE_NAME, SITE_URL } from './seo';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from './seo';
 
 const mulish = Mulish({
   subsets: ['latin'],
@@ -17,8 +17,7 @@ const mulish = Mulish({
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: SITE_NAME,
-  description:
-    'Mitchell Design is a design and development agency in Baltimore, Maryland, building brands, websites, e-commerce stores, and custom applications.',
+  description: SITE_DESCRIPTION,
   icons: {
     icon: '/files/favicon.ico',
   },

@@ -11,12 +11,12 @@ import FetchCompanies from '../components/home/getCompanies';
 import ParallaxProviderWrapper from '../components/utilities/ParallaxProviderWrapper';
 // app/page.js
 import Header from '../components/header';
-import { FORMER_NAMES, jsonLd, LEGAL_NAME, OG_IMAGE, SITE_NAME, SITE_URL } from './seo';
+import { FORMER_NAMES, jsonLd, LEGAL_NAME, OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from './seo';
 import { GOOGLE_BUSINESS_URL, LINKEDIN_COMPANY_URL } from '../components/utilities/siteLinks';
 
 
-const title = 'Design & Development Agency | Mitchell Design';
-const description = 'Baltimore design and development agency building websites, e-commerce stores, custom web applications, and workflow automations, alongside brand identity design.';
+const title = `Baltimore Web Design & Development | ${SITE_NAME}`;
+const description = SITE_DESCRIPTION;
 
 export async function generateMetadata() {
   return {

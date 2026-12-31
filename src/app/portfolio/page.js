@@ -25,11 +25,15 @@ const portfolioProjects = publishedProjects.map((project) => {
 });
 
 export async function generateMetadata() {
+  const title = `Selected Work | ${SITE_NAME}`;
+  const description =
+    `Explore websites, brand identities, illustrations and motion graphics from ${SITE_NAME}, a Baltimore design and development agency.`;
+
   return {
-    title: 'Portfolio | Mitchell Design',
-    description: 'Selected work from Mitchell Design, a Baltimore design and development agency, spanning Motion Design, UI Design, Web Development, UX Design, Branding, and Print Design.',
+    title,
+    description,
     keywords: [
-      'Mitchell Design',
+      SITE_NAME,
       'Billy Mitchell',
       'Portfolio',
       'Motion Design',
@@ -48,8 +52,8 @@ export async function generateMetadata() {
       canonical: `${SITE_URL}/portfolio`,
     },
     openGraph: {
-      title: 'Portfolio | Mitchell Design',
-      description: 'Selected work from Mitchell Design, showcasing expertise in Motion Design, UI/UX Design, Web Development, Branding, and Print Design.',
+      title,
+      description,
       url: `${SITE_URL}/portfolio`,
       siteName: SITE_NAME,
       locale: 'en_US',
@@ -57,8 +61,8 @@ export async function generateMetadata() {
     },
     twitter: {
       card: 'summary_large_image',
-      title: 'Portfolio | Mitchell Design',
-      description: 'A creative portfolio featuring Motion Design, UI Design, Web Development, UX Design, Branding, and Print Design by Mitchell Design.',
+      title,
+      description,
     },
     icons: {
       icon: '/files/favicon.ico', // Path to your favicon

@@ -1,8 +1,10 @@
+import { SITE_NAME } from './seo';
 import Link from 'next/link';
 import Header from '../components/header';
 
 export const metadata = {
-  title: 'Page Not Found | Mitchell Design',
+  title: `Page Not Found | ${SITE_NAME}`,
+  description: `This page is unavailable. Explore the ${SITE_NAME} portfolio or start a project.`,
   robots: { index: false },
 };
 

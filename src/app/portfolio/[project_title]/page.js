@@ -23,15 +23,33 @@ const HEADER_IMAGE_WIDTHS = [640, 960, 1280, 1920, 2400];
 
 const joinList = (value) => (Array.isArray(value) ? value.join(', ') : '');
 
-const getDescription = (data) => {
-  const intro = toPlainText(data['Intro Text']);
-  if (intro.length >= 50) return intro;
+// Give the original site a descriptive search title while preserving its indexed URL.
+const originalSiteTitle = 'Billy Mitchell Design';
+const getProjectName = (data) => {
+  const name = String(data['Project Title']).trim();
+  return name === originalSiteTitle ? 'Portfolio Website Redesign (2020)' : name;
+};
 
-  return `Explore the details of ${data['Project Title']}, a ${joinList(
-    data['Job Type']
-  )} project by Mitchell Design, led by Billy Mitchell. Focused on ${joinList(
-    data['Creative Discipline']
-  )}, built using ${joinList(data['Made With'])}.`;
+const getDescription = (data) => {
+  if (String(data['Project Title']).trim() === originalSiteTitle) {
+    return 'See how Billy Mitchell rebuilt his portfolio with Gatsby and a headless CMS to improve load times and give him more control over project pages.';
+  }
+
+  const intro = toPlainText(
+    String(data['Intro Text'] || '')
+      .replace(/<h[1-6][^>]*>[\s\S]*?<\/h[1-6]>/gi, ' ')
+      .replace(/\*/g, '')
+  );
+  if (intro.length >= 50) {
+    const sentence = intro.match(/^.{60,}?[.!?](?=\s|$)/);
+    return sentence ? sentence[0] : intro;
+  }
+
+  const disciplines = joinList(data['Creative Discipline']?.slice(0, 3));
+  return toPlainText(
+    `Explore ${getProjectName(data)} in the ${SITE_NAME} portfolio.` +
+      (disciplines ? ` Project disciplines: ${disciplines}.` : '')
+  );
 };
 
 const getShareImage = (data) => {
@@ -47,7 +65,7 @@ export async function generateMetadata({ params }) {
 
   if (!match) {
     return {
-      title: 'Project Not Found | Mitchell Design',
+      title: `Project Not Found | ${SITE_NAME}`,
       description: 'The requested project could not be found.',
       robots: { index: false },
     };
@@ -55,7 +73,7 @@ export async function generateMetadata({ params }) {
 
   const data = match.project.fields;
   const url = `${SITE_URL}/portfolio/${match.slug}`;
-  const title = `${String(data['Project Title']).trim()} | Mitchell Design`;
+  const title = `${getProjectName(data)} | ${SITE_NAME}`;
   const description = getDescription(data);
   const image = getShareImage(data);
 
@@ -75,7 +93,7 @@ export async function generateMetadata({ params }) {
           url: image,
           width: 1200,
           height: 630,
-          alt: `${data['Project Title']} featured image`,
+          alt: `${getProjectName(data)} featured image`,
         },
       ],
       locale: 'en_US',
