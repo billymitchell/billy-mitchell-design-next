@@ -45,9 +45,9 @@ const Footer = () => {
                 </div>
                 <div className="external-social-links">
 
-                    <a target="_blank" href="https://twitter.com/designbilly" rel="noreferrer" aria-label="Twitter">
+                    <a href="https://links.billymitchell.design/" aria-label="All of Billy Mitchell’s links" title="All links">
                         <Icon>
-                            <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3Z" />
+                            <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" />
                         </Icon>
                     </a>
                     <a
@@ -86,7 +86,7 @@ const Footer = () => {
                         </small>
                         <span className="block padding-5">
                             <small>
-                                <a href="https://github.com/billymitchell/main-website">
+                                <a href="https://github.com/billymitchell/billy-mitchell-design-next">
                                     This website code is Open Source!
                                 </a>
                             </small>

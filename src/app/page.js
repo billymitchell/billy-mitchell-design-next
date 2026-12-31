@@ -181,7 +181,7 @@ const structuredData = {
         })),
       },
       // Profiles that belong to the business itself (personal profiles live on the Person below)
-      sameAs: [GOOGLE_BUSINESS_URL, LINKEDIN_COMPANY_URL].filter(Boolean),
+      sameAs: [GOOGLE_BUSINESS_URL, LINKEDIN_COMPANY_URL, 'https://www.facebook.com/billymitchelldesign/'].filter(Boolean),
     },
     {
       '@type': 'Person',
@@ -202,7 +202,8 @@ const structuredData = {
       sameAs: [
         'https://www.linkedin.com/in/billymitchelldesign/',
         'https://github.com/billymitchell',
-        'https://twitter.com/designbilly',
+        'https://www.instagram.com/billy_nerva/',
+        'https://links.billymitchell.design/',
       ],
     },
   ],
