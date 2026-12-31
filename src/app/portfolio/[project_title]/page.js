@@ -76,6 +76,9 @@ export async function generateMetadata({ params }) {
   const title = `${getProjectName(data)} | ${SITE_NAME}`;
   const description = getDescription(data);
   const image = getShareImage(data);
+  const alt = image === `${SITE_URL}${OG_IMAGE}`
+    ? `${SITE_NAME} in Baltimore, Maryland`
+    : `${getProjectName(data)} from the ${SITE_NAME} portfolio`;
 
   return {
     title,
@@ -93,7 +96,7 @@ export async function generateMetadata({ params }) {
           url: image,
           width: 1200,
           height: 630,
-          alt: `${getProjectName(data)} featured image`,
+          alt,
         },
       ],
       locale: 'en_US',
@@ -103,7 +106,7 @@ export async function generateMetadata({ params }) {
       card: 'summary_large_image',
       title,
       description,
-      images: [image],
+      images: [{ url: image, alt }],
     },
   };
 }
