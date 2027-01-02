@@ -1,4 +1,5 @@
-import { createHash } from 'node:crypto';
+import { put } from '@vercel/blob';
+import { randomUUID, createHash } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -34,7 +35,7 @@ function reviewLines(review) {
 async function notifyInbox(inquiry, review) {
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.INQUIRY_TO_EMAIL || 'hello@billymitchell.design';
-  if (!apiKey) return;
+  if (!apiKey) throw new Error('Email unavailable');
 
   const text = [
     ...reviewLines(review),
@@ -67,63 +68,98 @@ async function notifyInbox(inquiry, review) {
   if (!response.ok) throw new Error('Resend did not accept the email.');
 }
 
+// Only the production deployment writes real contact data to the private store.
+async function archive(folder, record) {
+  if (process.env.VERCEL_ENV !== 'production') return false;
+  const day = record.at.slice(0, 10);
+  const path = `${folder}/${day}/${record.at.slice(11, 19).replaceAll(':', '-')}-${record.id}.json`;
+  try {
+    await put(path, JSON.stringify(record, null, 2), {
+      access: 'private', contentType: 'application/json',
+      abortSignal: AbortSignal.timeout(5000),
+    });
+    return true;
+  } catch {
+    console.error('inquiry_archive_failed', { id: record.id, folder });
+    return false;
+  }
+}
+
 export async function POST(request) {
-  if (request.headers.get('sec-fetch-site') === 'cross-site') {
-    return Response.json({ message: 'Please submit from the contact page.' }, { status: 403 });
+  const event = { id: randomUUID(), at: new Date().toISOString() };
+  const inquiry = {};
+  const validEmail = () => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inquiry.email || '');
+
+  async function reject(reason, status, message) {
+    const entry = { ...event, reason, status };
+    console.warn('inquiry_rejected', entry);
+    // Never persist raw requests, IPs, hidden fields or malformed payloads.
+    if (validEmail() && inquiry.name && inquiry.brief) {
+      await archive('rejected/' + reason, {
+        ...entry, name: inquiry.name, email: inquiry.email,
+        service: inquiry.service, excerpt: inquiry.brief.slice(0, 200),
+      });
+    }
+    return Response.json({ message, reference: event.id }, { status });
   }
 
-  // Vercel BotID: the contact page attaches a challenge result to this request.
-  // Always "human" in local development.
-  const verification = await checkBotId();
-  if (verification.isBot) {
-    return Response.json({ message: 'This inquiry could not be accepted. Please email us directly.' }, { status: 403 });
+  if (request.headers.get('sec-fetch-site') === 'cross-site') {
+    return reject('cross-site', 403, 'Please submit from the contact page.');
   }
 
   let fields;
   try {
+    if (Number(request.headers.get('content-length')) > 8192) {
+      return reject('oversize', 413, 'This inquiry is too long.');
+    }
     const body = await request.text();
-    if (body.length > 8192) return Response.json({ message: 'This inquiry is too long.' }, { status: 413 });
+    if (body.length > 8192) return reject('oversize', 413, 'This inquiry is too long.');
     fields = JSON.parse(body);
+    if (!fields || typeof fields !== 'object' || Array.isArray(fields)) throw new Error();
   } catch {
-    return Response.json({ message: 'Please check your entries and try again.' }, { status: 400 });
+    return reject('malformed', 400, 'Please check your entries and try again.');
   }
-  if (!fields || typeof fields !== 'object' || Array.isArray(fields)) {
-    return Response.json({ message: 'Please check your entries and try again.' }, { status: 400 });
-  }
-  if (fields.website) return Response.json({ message: 'This inquiry could not be accepted.' }, { status: 422 });
-  const elapsed = Number(fields.elapsed);
-  if (!Number.isFinite(elapsed) || elapsed < minFillTime) {
-    return Response.json({ message: 'That was quick! Please check your entries and send again.' }, { status: 422 });
-  }
-
-  const inquiry = {};
+  let tooLong = false;
   for (const [field, limit] of Object.entries(fieldLimits)) {
     const value = typeof fields[field] === 'string' ? fields[field].trim() : '';
-    if (value.length > limit) {
-      return Response.json({ message: 'Please shorten your entries and try again.' }, { status: 400 });
+    if (value.length > limit) tooLong = true;
+    inquiry[field] = value.slice(0, limit);
+  }
+  if (tooLong) return reject('field-length', 400, 'Please shorten your entries and try again.');
+  if (!inquiry.name || !inquiry.service || !inquiry.brief || !validEmail()) {
+    return reject('validation', 400, 'Enter your name, a valid email, a service, and a project brief.');
+  }
+  if (fields.website) return reject('honeypot', 422, 'Please clear any autofilled hidden fields or email us directly.');
+  const elapsed = typeof fields.elapsed === 'number' ? fields.elapsed : NaN;
+  if (!Number.isFinite(elapsed) || elapsed < minFillTime) {
+    return reject('timing', 422, 'Please wait a few seconds and send again.');
+  }
+  try {
+    if ((await checkBotId()).isBot) {
+      return reject('botid', 403, 'This inquiry could not be accepted. Please email us directly.');
     }
-    inquiry[field] = value;
+  } catch {
+    return reject('verification-unavailable', 503, 'Verification unavailable. Please try again or email us directly.');
   }
 
-  if (!inquiry.name || !inquiry.service || !inquiry.brief || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inquiry.email)) {
-    return Response.json({ message: 'Enter your name, a valid email, a service, and a project brief.' }, { status: 400 });
-  }
-
+  const saved = await archive('accepted', { ...event, inquiry });
   const links = (Object.values(inquiry).join(' ').match(/https?:\/\/|www\./gi) || []).length;
   const signals = [`form filled in ${Math.round(elapsed / 1000)} seconds`, `${links} link(s) in the message`];
   const review = await scoreInquiry(inquiry, signals);
 
   const configuredPath = process.env.INQUIRY_DB_PATH;
   if (!configuredPath && process.env.NODE_ENV === 'production') {
-    if (!process.env.RESEND_API_KEY) {
-      return Response.json({ message: 'Inquiries are temporarily unavailable. Please email us directly.' }, { status: 503 });
-    }
     try {
       await notifyInbox(inquiry, review);
-      return Response.json({ received: true }, { status: 201 });
+      console.info('inquiry_sent', { id: event.id, saved });
+      return Response.json({ received: true, reference: event.id }, { status: 201 });
     } catch {
-      console.error('Resend could not deliver the inquiry.');
-      return Response.json({ message: 'We couldn’t send your inquiry. Please try again or email us directly.' }, { status: 502 });
+      console.error('inquiry_email_failed', { id: event.id, saved });
+      if (saved) await archive('email-failed', event);
+      const message = saved
+        ? 'Your inquiry was saved, but the email notification failed. Please email us directly to follow up.'
+        : 'We couldn’t send your inquiry. Please try again or email us directly.';
+      return Response.json({ message, reference: event.id }, { status: 502 });
     }
   }
 
@@ -150,14 +186,14 @@ export async function POST(request) {
       FROM inquiries WHERE created_at > ?
     `).get(inquiry.email, now - hour);
     if (recent.total >= 30 || recent.sender >= 3) {
-      return Response.json({ message: 'Too many recent inquiries. Please try later or email us directly.' }, { status: 429 });
+      return reject('rate-limit', 429, 'Too many recent inquiries. Please try later or email us directly.');
     }
 
     db.prepare('INSERT INTO inquiries (created_at, email, details) VALUES (?, ?, ?)')
       .run(now, inquiry.email, JSON.stringify(inquiry));
     db.exec('COMMIT');
     try {
-      await notifyInbox(inquiry, review);
+      if (process.env.RESEND_API_KEY) await notifyInbox(inquiry, review);
     } catch {
       console.error('Inquiry saved but email notification failed.');
       return Response.json({

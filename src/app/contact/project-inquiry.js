@@ -26,7 +26,10 @@ export default function ProjectInquiry() {
         }),
       });
       const result = await response.json();
-      if (!response.ok || !result.received) throw new Error(result.message);
+      if (!response.ok || !result.received) {
+        const ref = result.reference ? ' Reference ' + result.reference : '';
+        throw new Error((result.message || 'Please try again.') + ref);
+      }
       form.reset();
       setStatus('received');
       setMessage('Thanks for reaching out. We received your project inquiry.');
@@ -62,11 +65,11 @@ export default function ProjectInquiry() {
       <label>Project brief
         <textarea name="brief" rows={5} maxLength={1000} required placeholder="What are you trying to achieve? Share any requirements you already know." />
       </label>
-      <p>We’ll use your email to follow up about your project.</p>
+      <p>We store project inquiries privately and use your email to follow up. If a submission is blocked, we may keep your contact details and a short excerpt for review.</p>
       <button className="primary" type="submit" disabled={status === 'sending' || status === 'received'}>
         {status === 'sending' ? 'Sending…' : 'Send inquiry'}
       </button>
-      {message && <p role={status === 'error' ? 'alert' : 'status'}>{message}</p>}
+      {message && <p role={status === 'error' ? 'alert' : 'status'}>{message} {status === 'error' && <a href="mailto:hello@billymitchell.design">hello@billymitchell.design</a>}</p>}
     </form>
   );
 }

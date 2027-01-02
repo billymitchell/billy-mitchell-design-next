@@ -73,7 +73,7 @@ export async function scoreInquiry(inquiry, signals = []) {
     } else if (error instanceof Anthropic.APIError) {
       console.error(`Spam scoring skipped: Anthropic API error ${error.status}.`);
     } else {
-      console.error('Spam scoring skipped:', error?.message);
+      console.error('Spam scoring skipped.');
     }
     return null;
   }
